@@ -1,0 +1,47 @@
+# Python bytecode
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual environments
+.venv/
+venv/
+env/
+ENV/
+.Python
+
+# Editor directories
+.vscode/
+.idea/
+
+# OS files
+Thumbs.db
+.DS_Store
+
+# Logs and databases
+*.log
+whatsup_bot.db
+*.sqlite*
+*.db
+
+# Selenium / Chrome profile and debug screenshots
+chrome_data/
+whatsapp_qr.png
+
+# Environment variables
+.env
+.env.*
+
+# pytest
+.pytest_cache/
+
+# webdriver-manager cache
+.wdm/
+
+# Node modules (if any frontend tooling later)
+node_modules/
+
+# Ignore pip wheel and build dirs
+build/
+dist/
+*.egg-info/

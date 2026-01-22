@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WhatsApp Bot</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <h1>WhatsApp Bot Manager</h1>
+        
+        <section id="add-contact">
+            <h2>Add Contact</h2>
+            <form id="contact-form">
+                <input type="text" id="phone" placeholder="Phone Number" required>
+                <textarea id="message" placeholder="Message" required></textarea>
+                <button type="submit">Add Contact</button>
+            </form>
+        </section>
+        
+        <section id="upload-excel">
+            <h2>Upload Excel</h2>
+            <form id="excel-form" enctype="multipart/form-data">
+                <input type="file" id="excel-file" accept=".xlsx" required>
+                <button type="submit">Upload</button>
+            </form>
+        </section>
+        
+        <section id="contacts-list">
+            <h2>Contacts</h2>
+            <button id="load-contacts">Load Contacts</button>
+            <table id="contacts-table">
+                <thead>
+                    <tr><th><input type="checkbox" id="select-all"></th><th>ID</th><th>Name</th><th>Phone</th><th>Message</th><th>Status</th></tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+        </section>
+        
+        <section id="send-messages">
+            <h2>Send Messages</h2>
+            <button id="send-selected">Send Selected</button>
+        </section>
+    </div>
+    <script src="script.js"></script>
+</body>
+</html>
