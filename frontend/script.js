@@ -1,93 +1,60 @@
-const API_BASE = 'http://localhost:5000/api';
+// script.js
+const API_BASE = '/api';
 
-async function addContact(phone, message, name) {
-    const response = await fetch(`${API_BASE}/contacts`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ phone_number: phone, message, name })
+// 1. Load Contacts
+async function loadContacts() {
+    const res = await fetch(`${API_BASE}/contacts`);
+    const data = await res.json();
+    const tbody = document.querySelector('#contacts-table tbody');
+    tbody.innerHTML = '';
+    
+    data.forEach(c => {
+        tbody.innerHTML += `
+            <tr>
+                <td><input type="checkbox" class="sel" data-id="${c.id}"></td>
+                <td>${c.id}</td>
+                <td>${c.name}</td>
+                <td>${c.phone}</td>
+                <td>${c.message}</td>
+                <td id="status-${c.id}">${c.status}</td>
+            </tr>`;
     });
-    return response.ok;
 }
 
-document.getElementById('contact-form').addEventListener('submit', async (e) => {
-    e.preventDefault();
-    const phone = document.getElementById('phone').value;
-    const message = document.getElementById('message').value;
-    const ok = await addContact(phone, message, null);
-    if (ok) {
-        alert('Contact added');
-        document.getElementById('contact-form').reset();
-    }
-});
-
+// 2. Upload File
 document.getElementById('excel-form').addEventListener('submit', async (e) => {
     e.preventDefault();
     const file = document.getElementById('excel-file').files[0];
     const formData = new FormData();
     formData.append('file', file);
-    const response = await fetch(`${API_BASE}/upload-excel`, {
-        method: 'POST',
-        body: formData
-    });
-    if (response.ok) {
-        alert('Excel uploaded');
+
+    const res = await fetch(`${API_BASE}/upload-excel`, { method: 'POST', body: formData });
+    if(res.ok) {
+        alert("File Loaded!");
         loadContacts();
     }
 });
 
-async function loadContacts() {
-    const response = await fetch(`${API_BASE}/contacts`);
-    const contacts = await response.json();
-    const tbody = document.querySelector('#contacts-table tbody');
-    tbody.innerHTML = '';
-    contacts.forEach(contact => {
-        const tr = document.createElement('tr');
-        tr.innerHTML = `
-            <td><input type="checkbox" class="sel" data-id="${contact.id}"></td>
-            <td>${contact.id}</td>
-            <td>${contact.name || ''}</td>
-            <td>${contact.phone_number}</td>
-            <td>${contact.message}</td>
-            <td class="status">${contact.status || 'pending'}</td>
-        `;
-        tbody.appendChild(tr);
-    });
-}
-
-document.getElementById('load-contacts').addEventListener('click', loadContacts);
-
-document.getElementById('select-all').addEventListener('change', (e) => {
-    const checked = e.target.checked;
-    document.querySelectorAll('#contacts-table .sel').forEach(cb => cb.checked = checked);
-});
-
+// 3. Start Sending
 document.getElementById('send-selected').addEventListener('click', async () => {
-    const ids = Array.from(document.querySelectorAll('#contacts-table .sel'))
-        .filter(cb => cb.checked)
-        .map(cb => Number(cb.dataset.id));
-    if (!ids.length) { alert('No contacts selected'); return; }
-    const btn = document.getElementById('send-selected');
-    btn.disabled = true;
-    btn.textContent = 'Sending...';
-    try {
-        const resp = await fetch(`${API_BASE}/send`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ ids })
-        });
-        if (!resp.ok) throw new Error('Server error');
-        const result = await resp.json();
-        // refresh full contact list to update statuses reliably
-        await loadContacts();
-        alert('Send completed');
-    } catch (err) {
-        console.error(err);
-        alert('Send failed: ' + err.message);
-    } finally {
-        btn.disabled = false;
-        btn.textContent = 'Send Selected';
+    const ids = Array.from(document.querySelectorAll('.sel:checked')).map(cb => parseInt(cb.dataset.id));
+    if(ids.length === 0) return alert("Select numbers first!");
+
+    document.getElementById('send-selected').innerText = "Sending... Keep WhatsApp Open";
+    
+    const res = await fetch(`${API_BASE}/send`, {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({ ids })
+    });
+    
+    const results = await res.json();
+    for(let id in results) {
+        const el = document.getElementById(`status-${id}`);
+        if(el) el.innerText = results[id];
     }
+    document.getElementById('send-selected').innerText = "Start Sending Messages";
 });
 
-// Load on start
-loadContacts();
+// Initial Load
+window.onload = loadContacts;
